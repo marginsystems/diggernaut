@@ -119,3 +119,7 @@ Stalagmites and stalactites will be sprite objects, not tiles, and will be proce
 - Unpaid Assassin: Kill the dragon with an empty inventory
 - 
 
+
+## Open Web Arcade build
+
+This fork is hosted at https://openwebarcade.com/games/diggernaut. Original game and code by Ryan Malm, MIT licensed (see LICENSE). The `owa/` folder is the static build used there, with relative paths and no outside requests; `build-owa.sh` recreates it.
