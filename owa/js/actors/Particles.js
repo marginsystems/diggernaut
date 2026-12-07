@@ -3,6 +3,74 @@ const Effects = {
     particles: [],
     popups: [],
     rings: [],
+    motes: [],
+    _vignetteCanvas: null,
+
+    initAmbiance() {
+        if (this.motes.length === 0) {
+            for (let i = 0; i < 26; i++) {
+                this.motes.push({
+                    x: Math.random() * 544,
+                    y: Math.random() * 306,
+                    spd: 0.12 + Math.random() * 0.28,
+                    drift: Math.random() * Math.PI * 2,
+                    size: Math.random() < 0.35 ? 2 : 1
+                });
+            }
+        }
+        if (!this._vignetteCanvas) {
+            const vc = document.createElement('canvas');
+            vc.width = 544;
+            vc.height = 306;
+            const vctx = vc.getContext('2d');
+            const grad = vctx.createRadialGradient(272, 153, 108, 272, 153, 305);
+            grad.addColorStop(0, 'rgba(6, 4, 12, 0)');
+            grad.addColorStop(0.72, 'rgba(6, 4, 12, 0.22)');
+            grad.addColorStop(1, 'rgba(6, 4, 12, 0.62)');
+            vctx.fillStyle = grad;
+            vctx.fillRect(0, 0, 544, 306);
+            this._vignetteCanvas = vc;
+        }
+    },
+
+    drawAmbiance(stratumIdx, depth, lowHp) {
+        this.initAmbiance();
+        const ctx = canvasContext;
+        // Stratum-matched floating cavern motes / crystal spores / magma embers
+        const colors = ['#b5a592', '#8f98b8', '#55efc4', '#ff7f50'];
+        const col = colors[stratumIdx] || colors[0];
+        const rise = stratumIdx === 3;
+        ctx.fillStyle = col;
+        for (let i = 0; i < this.motes.length; i++) {
+            const m = this.motes[i];
+            m.y += rise ? -m.spd * 1.4 : m.spd * 0.55;
+            m.x += Math.sin(ticker * 0.02 + m.drift) * 0.22;
+            if (m.y < 26) m.y = 305;
+            if (m.y > 306) m.y = 28;
+            if (m.x < 0) m.x = 543;
+            if (m.x > 544) m.x = 1;
+            const twinkle = 0.28 + 0.32 * Math.sin(ticker * 0.06 + m.drift);
+            ctx.globalAlpha = stratumIdx >= 2 ? twinkle + 0.15 : twinkle * 0.7;
+            ctx.fillRect(Math.round(m.x), Math.round(m.y), m.size, m.size);
+        }
+        ctx.globalAlpha = 1;
+
+        // Cached subterranean edge vignette deepens gently underground
+        if (this._vignetteCanvas) {
+            const depthAlpha = Math.min(1, 0.35 + (depth / 120) * 0.55);
+            ctx.globalAlpha = depthAlpha;
+            ctx.drawImage(this._vignetteCanvas, 0, 0);
+            ctx.globalAlpha = 1;
+        }
+
+        // Subtle crimson pulse along edges when HP is critical (<= 30)
+        if (lowHp) {
+            const pulse = 0.12 + 0.1 * Math.sin(ticker * 0.18);
+            ctx.strokeStyle = `rgba(255, 65, 85, ${pulse.toFixed(3)})`;
+            ctx.lineWidth = 6;
+            ctx.strokeRect(3, 29, 538, 274);
+        }
+    },
 
     reset() {
         this.particles.length = 0;

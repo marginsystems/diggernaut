@@ -114,6 +114,7 @@ class Hornet {
         if (!silent) {
             SFX.hornetHit();
             screenShake(4);
+            if (playScreen.triggerHitStop) playScreen.triggerHitStop(2);
         }
         Effects.burst(this.x, this.y, ['#ffb142', '#ff5252', '#ffffff', '#2f3640'], 12, 3.2, 0.12);
         playScreen.awardComboScore(200, this.x, this.y - 10, '#ffdd59');

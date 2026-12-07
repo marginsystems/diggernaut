@@ -11,6 +11,7 @@ signal.addEventListener('gameOver', function (event) {
 });
 
 signal.addEventListener('titleScreen', function () {
+    SFX.stopMusic();
     gameState = GAMESTATE_TITLE;
 });
 

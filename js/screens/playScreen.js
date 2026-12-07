@@ -9,12 +9,17 @@ const playScreen = {
     combo: 0,
     comboTimer: 0,
     paused: false,
+    hitStop: 0,
     stratumBanner: '',
     stratumBannerTimer: 0,
     lastStratumIdx: 0,
     lastPostedScore: 0,
     lastPostMs: 0,
     pendingScoreTimer: null,
+
+    triggerHitStop: function (frames) {
+        this.hitStop = Math.max(this.hitStop, frames || 2);
+    },
 
     reset: function () {
         const pb = loadDiggernautPB();
@@ -28,6 +33,7 @@ const playScreen = {
         this.combo = 0;
         this.comboTimer = 0;
         this.paused = false;
+        this.hitStop = 0;
         this.stratumBanner = 'SURFACE SHAFT';
         this.stratumBannerTimer = 95;
         this.lastStratumIdx = 0;
@@ -37,6 +43,8 @@ const playScreen = {
             clearTimeout(this.pendingScoreTimer);
             this.pendingScoreTimer = null;
         }
+        SFX.setDepthMood(0);
+        SFX.startMusic();
 
         actors.length = 0;
         Effects.reset();
@@ -143,12 +151,14 @@ const playScreen = {
             this.lastStratumIdx = idx;
             this.stratumBanner = strata[idx].name;
             this.stratumBannerTimer = 110;
+            SFX.setDepthMood(idx);
         }
     },
 
     update: function () {
         if (Key.justPressed(Key.p) || Key.justPressed(Key.ESCAPE)) {
             this.paused = !this.paused;
+            SFX.setMusicDucked(this.paused);
             return;
         }
         if (Key.justPressed(Key.m)) {
@@ -162,7 +172,13 @@ const playScreen = {
         if (this.paused) {
             if (Key.justPressed(Key.SPACE) || Key.justPressed(Key.ENTER)) {
                 this.paused = false;
+                SFX.setMusicDucked(false);
             }
+            return;
+        }
+
+        if (this.hitStop > 0) {
+            this.hitStop--;
             return;
         }
 
@@ -266,6 +282,7 @@ const playScreen = {
         }
         player.draw();
         Effects.draw();
+        Effects.drawAmbiance(this.lastStratumIdx, this.depth, player.health > 0 && player.health <= 30);
         this.drawUI();
 
         if (this.paused) {
@@ -373,6 +390,7 @@ const playScreen = {
     onClick: function () {
         if (this.paused) {
             this.paused = false;
+            SFX.setMusicDucked(false);
         }
     }
 };

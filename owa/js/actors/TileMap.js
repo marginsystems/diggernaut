@@ -142,6 +142,7 @@ class TileMap {
 
         const bonus = (chain > 0 ? 120 * (chain + 1) : 60) + tilesBlasted * 5;
         playScreen.addScore(bonus, cx, cy - 12, chain > 0 ? `CHAIN x${chain + 1}! +${bonus}` : `BLAST! +${bonus}`, '#ff9f43');
+        if (playScreen.triggerHitStop) playScreen.triggerHitStop(2);
 
         // Damage nearby hornets
         for (let i = actors.length - 1; i >= 0; i--) {

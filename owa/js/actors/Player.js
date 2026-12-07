@@ -61,15 +61,16 @@ class Player {
         const sx = Math.floor(this.x - view.x);
         const sy = Math.floor(this.y - view.y);
 
-        // Warm headlamp cone illuminating subterranean caverns
+        // Warm headlamp cone illuminating subterranean caverns (with gentle organic flicker)
         const cx = sx + 8;
         const cy = sy + 7;
-        const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 88);
-        glow.addColorStop(0, 'rgba(255, 241, 186, 0.20)');
-        glow.addColorStop(0.55, 'rgba(255, 224, 150, 0.06)');
+        const flicker = 86 + Math.sin(ticker * 0.19) * 3 + Math.sin(ticker * 0.43) * 1.5;
+        const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, flicker);
+        glow.addColorStop(0, 'rgba(255, 241, 186, 0.22)');
+        glow.addColorStop(0.55, 'rgba(255, 224, 150, 0.065)');
         glow.addColorStop(1, 'rgba(255, 224, 150, 0)');
         ctx.fillStyle = glow;
-        ctx.fillRect(cx - 88, cy - 88, 176, 176);
+        ctx.fillRect(cx - 94, cy - 94, 188, 188);
 
         // Blink during invulnerability frames
         if (this.invuln > 0 && ((this.invuln >> 2) % 2 === 0)) {
@@ -150,10 +151,16 @@ class Player {
         if (this.digCooldown > 0) this.digCooldown--;
         if (this.swingTimer > 0) this.swingTimer--;
 
+        const wasGrounded = this.canJump;
+        const fallSpeedBefore = this.yvel;
         this.applyForces();
         this.handleCollisions();
         this.checkBounds();
         this.canJump = this.checkFloor();
+        if (!wasGrounded && this.canJump && fallSpeedBefore > 2.2) {
+            SFX.land(fallSpeedBefore);
+            Effects.burst(this.x + 8, this.y + this.height, ['#9c8a76', '#6b5b4e'], 4, 1.3, 0.09);
+        }
         this.onWall = this.checkWall();
 
         // Wall-slide slows descent nicely

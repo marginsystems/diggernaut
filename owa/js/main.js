@@ -253,6 +253,7 @@ window.addEventListener('blur', function () {
     Key.clearAll();
     if (gameState === GAMESTATE_PLAY) {
         playScreen.paused = true;
+        SFX.setMusicDucked(true);
     }
 }, false);
 
