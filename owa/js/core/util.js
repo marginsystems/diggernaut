@@ -1,199 +1,148 @@
-
-/**
- * Keyboard input utility object
- *
- * @type {{ _pressed: {}; _released: {}; ESCAPE: number; LEFT: number; UP: number; RIGHT: number; DOWN: number; SPACE: number; ONE: number; TWO: number; THREE: number; FOUR: number; COMMA: number; PERIOD: number; ENTER: number; ... 21 more ...; update(): void; }}
- */
 const Key = {
-
     _pressed: {},
+    _justPressed: {},
     _released: {},
 
+    SHIFT: 16,
     ESCAPE: 27,
     LEFT: 37,
     UP: 38,
     RIGHT: 39,
     DOWN: 40,
     SPACE: 32,
+    ENTER: 13,
     ONE: 49,
     TWO: 50,
     THREE: 51,
     FOUR: 52,
-    COMMA: 188,
-    PERIOD: 190,
-    ENTER: 13,
     a: 65,
     b: 66,
     c: 67,
-    w: 87,
-    s: 83,
     d: 68,
-    z: 90,
-    x: 88,
     f: 70,
-    p: 80,
-    r: 82,
     i: 73,
     j: 74,
     k: 75,
     l: 76,
     m: 77,
     o: 79,
+    p: 80,
+    r: 82,
+    s: 83,
+    w: 87,
+    x: 88,
+    z: 90,
 
     isDown(keyCode) {
-        return this._pressed[keyCode];
+        return !!this._pressed[keyCode];
+    },
+
+    justPressed(keyCode) {
+        return !!this._justPressed[keyCode];
     },
 
     justReleased(keyCode) {
-        return this._released[keyCode];
+        return !!this._released[keyCode];
     },
 
     onKeydown(event) {
-        if (audio && !audio.initialized) audio.init(loadSounds);
-        this._pressed[event.keyCode] = true;
+        const code = event.keyCode || event.which;
+        if (code === 32 || code === 37 || code === 38 || code === 39 || code === 40) {
+            event.preventDefault();
+        }
+        if (window.SFX) window.SFX.unlock();
+        if (!this._pressed[code]) {
+            this._justPressed[code] = true;
+        }
+        this._pressed[code] = true;
     },
 
     onKeyup(event) {
-        this._released[event.keyCode] = true;
-        delete this._pressed[event.keyCode];
+        const code = event.keyCode || event.which;
+        this._released[code] = true;
+        delete this._pressed[code];
+    },
+
+    setVirtual(code, down) {
+        if (window.SFX) window.SFX.unlock();
+        if (down) {
+            if (!this._pressed[code]) this._justPressed[code] = true;
+            this._pressed[code] = true;
+        } else {
+            this._released[code] = true;
+            delete this._pressed[code];
+        }
+    },
+
+    clearAll() {
+        this._pressed = {};
+        this._justPressed = {};
+        this._released = {};
     },
 
     update() {
+        this._justPressed = {};
         this._released = {};
     }
 };
 
-/**
- * returns mouse position relative to canvas
- *
- * @param {*} evt mouse event object
- * @returns {{ x: number; y: number; }}
- */
 function calculateMousePos(evt) {
-    var rect = canvas.getBoundingClientRect();
-    var root = document.documentElement;
-    var mouseX = evt.clientX - rect.left - root.scrollLeft;
-    var mouseY = evt.clientY - rect.top - root.scrollTop;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / Math.max(1, rect.width);
+    const scaleY = canvas.height / Math.max(1, rect.height);
     return {
-        x:mouseX,
-        y:mouseY
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY
     };
 }
 
-/**
- * returns distance between two objects with x and y properties
- * @date 3/24/2023 - 1:49:39 PM
- *
- * @param {*} object1 any object with {x, y} properties
- * @param {*} object2 any object with {x, y} properties
- * @returns {*}
- */
-function distanceBetween(object1, object2){
-    return Math.sqrt(Math.pow(object1.x - object2.x, 2) + Math.pow(object1.y - object2.y, 2));
+function distanceBetween(object1, object2) {
+    const dx = object1.x - object2.x;
+    const dy = object1.y - object2.y;
+    return Math.sqrt(dx * dx + dy * dy);
 }
 
-/**
- * returns angle in radians between two objects with x and y properties
- *
- * @param {*} source any object with {x, y} properties
- * @param {*} target any object with {x, y} properties
- * @returns {*}
- */
-function lookAtAngle(source, target){
-    return Math.atan2(target.y - source.y, target.x - source.x);
-}
-
-/**
- * linear interpolation
- *
- * @param {*} v0 start
- * @param {*} v1 end
- * @param {*} t normalized time
- * @returns {number}
- */
 function lerp(v0, v1, t) {
-    return v0*(1-t)+v1*t
+    return v0 + (v1 - v0) * t;
 }
 
-/**
- * maps a value from one range to another
- * @param {*} value 
- * @param {*} low1 
- * @param {*} high1 
- * @param {*} low2 
- * @param {*} high2 
- * @returns 
- */
-function mapRange(value, low1, high1, low2, high2) {
-    return low2 + (high2 - low2) * (value - low1) / (high1 - low1);
+function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
 }
 
-/**
- * maps a value to a range between 0 and 1
- * @param {*} value 
- * @param {*} min 
- * @param {*} max 
- * @returns 
- */
-function normalize(value, min, max) {
-    return (value - min) / (max - min);
-}
-
-/**
- * checks if an actor is on-screen or near edge of screen taking
- * padding into account, returns true or false
- *
- * @param {*} actor
- * @param {number} [pad=200]
- * @returns {boolean}
- */
-//TODO: rewrite as rect vs rect to account for actor size, not just position
-function inView(actor, pad = 200){
-    let screenX = actor.x - view.x,
-        screenY = actor.y - view.y,
-        padding = pad;
-        return (screenX > -padding &&
-               screenX < (canvas.width + padding) &&
-               screenY > -padding &&
-               screenY < canvas.height+padding);
-}
-
-/**
- * checks if two rectangles are colliding, returns true or false
- *
- * @param {*} rect1 any object with {x, y, width, height} properties
- * @param {*} rect2
- * @returns {boolean}
- */
-function rectCollision(rect1, rect2) {
+function inView(actor, pad = 120) {
+    const screenX = actor.x - view.x;
+    const screenY = actor.y - view.y;
     return (
-        rect1.left < rect2.right &&
-        rect2.left < rect1.right &&
-        rect1.top < rect2.bottom &&
-        rect2.top < rect1.bottom
-      );
+        screenX > -pad &&
+        screenX < canvas.width + pad &&
+        screenY > -pad &&
+        screenY < canvas.height + pad
+    );
 }
 
-/**
- * checks if a point is inside a rectangle, returns true or false
- *
- * @param {*} x
- * @param {*} y
- * @param {*} rect
- * @returns {boolean}
- */
-function pointInRect(x, y, rect){
-    return  x >= rect.left &&
-            x <= rect.right &&
-            y >= rect.top &&
-            y <= rect.bottom
+function screenShake(intensity) {
+    if (window.CameraShake) {
+        window.CameraShake.add(intensity);
+    }
 }
 
-function screenShake (intensity) {
-    view.x += Math.random() * intensity - intensity / 2;
-    view.y += Math.random() * intensity - intensity / 2;
-}
-
-
-
-
+window.CameraShake = {
+    trauma: 0,
+    offsetX: 0,
+    offsetY: 0,
+    add(amount) {
+        this.trauma = Math.min(14, Math.max(this.trauma, amount));
+    },
+    update() {
+        if (this.trauma > 0.15) {
+            this.offsetX = Math.round((Math.random() * 2 - 1) * this.trauma);
+            this.offsetY = Math.round((Math.random() * 2 - 1) * this.trauma);
+            this.trauma *= 0.82;
+        } else {
+            this.trauma = 0;
+            this.offsetX = 0;
+            this.offsetY = 0;
+        }
+    }
+};

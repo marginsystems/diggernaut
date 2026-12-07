@@ -1,29 +1,19 @@
-signal.addEventListener('startGame', startGame);
-signal.addEventListener('gameOver', gameOver);
-signal.addEventListener('titleScreen', gotoTitleScreen);
-signal.addEventListener('creditScreen', gotoCreditScreen);
-
-
-
-
-function startGame(event){
-    console.log('startGame triggered');
+signal.addEventListener('startGame', function () {
     playScreen.reset();
     gameState = GAMESTATE_PLAY;
-}
+});
 
-function gameOver(event){
-    console.log('gameOver triggered');
-    gameOverScreen.gameEndState = event.detail;
+signal.addEventListener('gameOver', function (event) {
+    const state = event.params || {};
+    gameOverScreen.gameEndState = state;
+    playScreen.maybePostScore(false);
     gameState = GAMESTATE_GAME_OVER;
-}
+});
 
-function gotoTitleScreen(event){
-    console.log('gotoTitleScreen triggered');
+signal.addEventListener('titleScreen', function () {
     gameState = GAMESTATE_TITLE;
-}
+});
 
-function gotoCreditScreen(event){
-    console.log('gotoCreditScreen triggered');
+signal.addEventListener('credits', function () {
     gameState = GAMESTATE_CREDITS;
-}
+});

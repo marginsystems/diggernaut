@@ -1,40 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
-    <header>
-        <title>MVG</title>
-        <link rel="stylesheet" type="text/css" href="style.css">
-    </header>
-    <body>
-        <div id = 'gamebox'>
-            <canvas id = 'canvas'></canvas>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Diggernaut — Arcade Edition</title>
+    <link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+    <div id="gamebox">
+        <canvas id="canvas"></canvas>
+        <div id="touch-controls" aria-hidden="true">
+            <div class="touch-dpad">
+                <button type="button" class="touch-btn" data-key="37" aria-label="Left">◀</button>
+                <button type="button" class="touch-btn" data-key="40" aria-label="Down">▼</button>
+                <button type="button" class="touch-btn" data-key="39" aria-label="Right">▶</button>
+            </div>
+            <div class="touch-actions">
+                <button type="button" class="touch-btn touch-dig" data-key="90" aria-label="Dig">DIG</button>
+                <button type="button" class="touch-btn touch-jump" data-key="32" aria-label="Jump">JMP</button>
+            </div>
         </div>
-        <!-- core stuff -->
-        <script src="js/core/animation.js"></script>
-        <script src="js/core/spritesheet.js"></script>
-        <script src="js/core/AssetLoader.js"></script>
-        <script src="js/core/audio.js"></script>
-        <script src="js/core/graphics.js"></script>
-        <script src="js/core/Signal.js"></script>
-        <script src="js/core/util.js"></script>
-        
-        <!--our one bit of external code, mr doobs FPS checker -->
-        <script src = 'js/stats.js'></script>
+    </div>
 
-        <!-- our game objects -->
-        <script src="js/actors/Player.js"></script>
-        <script src="js/actors/TileMap.js"></script>
-        <script src="js/actors/Ore.js"></script>
+    <!-- Core engine -->
+    <script src="js/core/animation.js"></script>
+    <script src="js/core/spritesheet.js"></script>
+    <script src="js/core/AssetLoader.js"></script>
+    <script src="js/core/sfx.js"></script>
+    <script src="js/core/graphics.js"></script>
+    <script src="js/core/Signal.js"></script>
+    <script src="js/core/util.js"></script>
 
-         <!-- game states -->
-        <script src="js/screens/titleScreen.js"></script>
-        <script src="js/screens/playScreen.js"></script>
-        <script src="js/screens/gameOverScreen.js"></script>
-        <script src="js/screens/creditsScreen.js"></script>
+    <!-- Game actors -->
+    <script src="js/actors/Particles.js"></script>
+    <script src="js/actors/TileMap.js"></script>
+    <script src="js/actors/Ore.js"></script>
+    <script src="js/actors/Flyer.js"></script>
+    <script src="js/actors/Player.js"></script>
 
+    <!-- Screens -->
+    <script src="js/screens/titleScreen.js"></script>
+    <script src="js/screens/playScreen.js"></script>
+    <script src="js/screens/gameOverScreen.js"></script>
+    <script src="js/screens/creditsScreen.js"></script>
 
-        <!-- and finally our main entry point -->
-        <script src = "js/main.js"></script>
-        <script src="js/events.js"></script>
-
-    </body>
+    <!-- Entry point -->
+    <script src="js/main.js"></script>
+    <script src="js/events.js"></script>
+</body>
 </html>
